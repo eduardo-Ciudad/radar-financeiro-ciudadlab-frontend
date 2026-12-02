@@ -10,13 +10,20 @@ export class ApiError extends Error {
   readonly status: number;
   readonly title: string;
   readonly detail?: string;
+  readonly fieldErrors?: { field: string; message: string }[];
 
-  constructor(status: number, title: string, detail?: string) {
+  constructor(
+    status: number,
+    title: string,
+    detail?: string,
+    fieldErrors?: { field: string; message: string }[],
+  ) {
     super(detail ?? title);
     this.name = "ApiError";
     this.status = status;
     this.title = title;
     this.detail = detail;
+    this.fieldErrors = fieldErrors;
   }
 }
 
@@ -43,6 +50,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
         response.status,
         error.error ?? response.statusText ?? "Erro na API",
         error.message,
+        error.fieldErrors ?? undefined,
       );
     }
 
