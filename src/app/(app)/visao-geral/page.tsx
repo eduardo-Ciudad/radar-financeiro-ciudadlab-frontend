@@ -41,7 +41,7 @@ export default async function VisaoGeralPage({ searchParams }: { searchParams: P
     apiFetch<ResumoMes>(`/dashboard/resumo-mes?mes=${mes}`),
     apiFetch<Dashboard>("/dashboard"),
     apiFetch<ResumoDiario>(`/dashboard/resumo-diario?data=${today()}`),
-    apiFetch<ResumoMensal[]>("/lancamentos/resumo-mensal"),
+    apiFetch<ResumoMensal[]>(`/lancamentos/resumo-mensal?de=${shiftMonth(mes, -6)}&ate=${mes}`),
   ]);
   return (
     <div className="mx-auto flex max-w-[1192px] flex-col gap-6 px-5 py-6 md:px-12 md:py-10">
