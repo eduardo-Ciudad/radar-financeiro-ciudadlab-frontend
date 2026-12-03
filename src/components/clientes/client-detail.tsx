@@ -19,6 +19,8 @@ import { ClientFormModal } from "@/components/clientes/client-form-modal";
 import { ModalShell, buttonPrimary } from "@/components/clientes/modal-shell";
 import { PaymentModal } from "@/components/clientes/payment-modal";
 import { PurchaseModal } from "@/components/clientes/purchase-modal";
+import { SkeletonRows } from "@/components/skeleton";
+import { useNavegacao } from "@/lib/use-navegacao";
 
 type Props = {
   cliente: Cliente;
@@ -52,6 +54,7 @@ function monthLabel(key: string) {
 }
 export function ClientDetail({ cliente, resumo, extrato, hoje, pagina }: Props) {
   const router = useRouter();
+  const { navegar, pendente: carregandoExtrato } = useNavegacao();
   const [modal, setModal] = useState<"edit" | "payment" | "purchase" | "deactivate" | null>(null);
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState("");
@@ -226,11 +229,47 @@ export function ClientDetail({ cliente, resumo, extrato, hoje, pagina }: Props) 
             <span />
           </div>
           <div>
-            {renderRows(extrato.content, (item) => (
-              <button
-                type="button"
-                aria-label={`Estornar lançamento de ${item.dataCompetencia.slice(8, 10)}/${item.dataCompetencia.slice(5, 7)}`}
-                onClick={() => {
+            {carregandoExtrato ? (
+              <SkeletonRows delayed rows={6} columns="72px 150px minmax(0,1fr) 120px 120px 52px" />
+            ) : (
+              renderRows(extrato.content, (item) => (
+                <button
+                  type="button"
+                  aria-label={`Estornar lançamento de ${item.dataCompetencia.slice(8, 10)}/${item.dataCompetencia.slice(5, 7)}`}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "Estornar este lançamento? O valor sai do saldo e a ação não pode ser desfeita.",
+                      )
+                    )
+                      startTransition(async () => {
+                        const result = await estornarLancamento(item.id, cliente.id);
+                        if (!result.ok) setError(result.message);
+                        else router.refresh();
+                      });
+                  }}
+                  className="focus-ring flex size-11 items-center justify-center rounded-full text-muted hover:bg-black/[0.04]"
+                >
+                  <Undo2 size={17} />
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+        <div className="mt-5 divide-y divide-divider md:hidden">
+          {carregandoExtrato ? (
+            <div className="space-y-4 py-4">
+              {[0, 1, 2, 3, 4, 5].map((item) => (
+                <div key={item} className="space-y-2 border-b border-divider pb-4">
+                  <SkeletonRows delayed rows={1} columns="72px 150px minmax(0,1fr) 120px 120px 52px" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            renderMobileRows(extrato.content, (item) => (
+              <MobileEntry
+                item={item}
+                onUndo={() => {
                   if (
                     window.confirm(
                       "Estornar este lançamento? O valor sai do saldo e a ação não pode ser desfeita.",
@@ -242,36 +281,18 @@ export function ClientDetail({ cliente, resumo, extrato, hoje, pagina }: Props) 
                       else router.refresh();
                     });
                 }}
-                className="focus-ring flex size-11 items-center justify-center rounded-full text-muted hover:bg-black/[0.04]"
-              >
-                <Undo2 size={17} />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="mt-5 divide-y divide-divider md:hidden">
-          {renderMobileRows(extrato.content, (item) => (
-            <MobileEntry
-              item={item}
-              onUndo={() => {
-                if (
-                  window.confirm(
-                    "Estornar este lançamento? O valor sai do saldo e a ação não pode ser desfeita.",
-                  )
-                )
-                  startTransition(async () => {
-                    const result = await estornarLancamento(item.id, cliente.id);
-                    if (!result.ok) setError(result.message);
-                    else router.refresh();
-                  });
-              }}
-            />
-          ))}
+              />
+            ))
+          )}
         </div>
         <div className="mt-5 flex justify-between gap-3 border-t border-divider pt-4 text-sm font-semibold">
           {pagina > 1 && (
             <Link
               href={`/clientes/${cliente.id}?pagina=${pagina - 1}`}
+              onClick={(event) => {
+                event.preventDefault();
+                navegar(`/clientes/${cliente.id}?pagina=${pagina - 1}`);
+              }}
               className="focus-ring min-h-11 rounded-full border border-black/14 px-4 py-3"
             >
               Mais recentes
@@ -280,6 +301,10 @@ export function ClientDetail({ cliente, resumo, extrato, hoje, pagina }: Props) 
           {pagina < extrato.totalPages && (
             <Link
               href={`/clientes/${cliente.id}?pagina=${pagina + 1}`}
+              onClick={(event) => {
+                event.preventDefault();
+                navegar(`/clientes/${cliente.id}?pagina=${pagina + 1}`);
+              }}
               className="focus-ring ml-auto min-h-11 rounded-full border border-black/14 px-4 py-3"
             >
               Ver lançamentos anteriores
