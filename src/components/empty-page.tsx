@@ -10,7 +10,9 @@ export function EmptyPage({ eyebrow, title, description }: Props) {
       <section className="mt-7 flex min-h-[360px] flex-1 items-center justify-center rounded-2xl border border-card-border bg-card px-6 text-center sm:px-10">
         <div className="max-w-md">
           <span className="label text-accent">Financeiro</span>
-          <h2 className="mt-3 font-heading text-3xl font-semibold tracking-tight">Estamos preparando este espaço.</h2>
+          <h2 className="mt-3 font-heading text-3xl font-semibold tracking-tight">
+            Estamos preparando este espaço.
+          </h2>
           <p className="mt-3 text-sm leading-6 text-muted">{description}</p>
         </div>
       </section>
