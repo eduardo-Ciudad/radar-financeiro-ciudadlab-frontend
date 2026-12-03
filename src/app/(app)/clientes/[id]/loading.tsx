@@ -1,12 +1,35 @@
+import { Skeleton, SkeletonHeader, SkeletonPage, SkeletonRows } from "@/components/skeleton";
+
 export default function Loading() {
   return (
-    <div className="mx-auto flex max-w-[1192px] animate-pulse flex-col gap-6 px-5 py-6 md:px-12 md:py-10">
-      <div className="h-28 rounded-2xl bg-black/[0.04]" />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="h-72 rounded-2xl bg-black/[0.04]" />
-        <div className="h-72 rounded-2xl bg-black/[0.04]" />
+    <SkeletonPage>
+      <SkeletonHeader withAction withSubtitle />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+        {[0, 1].map((card) => (
+          <section key={card} className="rounded-2xl border border-card-border bg-card p-7">
+            <Skeleton className="h-3 w-28 rounded-full" />
+            <Skeleton className="mt-4 h-12 w-48 rounded-lg" />
+            <Skeleton className="mt-4 h-3 w-56 rounded-full" />
+            <div className="mt-7 grid grid-cols-3 gap-4 border-t border-divider pt-5">
+              {[0, 1, 2].map((item) => (
+                <div key={item}>
+                  <Skeleton className="h-3 w-20 rounded-full" />
+                  <Skeleton className="mt-2 h-4 w-24 rounded-full" />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
-      <div className="h-[560px] rounded-2xl bg-black/[0.04]" />
-    </div>
+      <section className="rounded-2xl border border-card-border bg-card p-5 md:p-7">
+        <Skeleton className="h-8 w-32 rounded-lg" />
+        <Skeleton className="mt-2 h-3 w-72 rounded-full" />
+        <div className="mt-5 overflow-x-auto">
+          <div className="min-w-[760px]">
+            <SkeletonRows columns="72px 150px minmax(0,1fr) 120px 120px 52px" rows={6} />
+          </div>
+        </div>
+      </section>
+    </SkeletonPage>
   );
 }
