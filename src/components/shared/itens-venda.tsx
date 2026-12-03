@@ -17,9 +17,11 @@ function formatPrice(value: number) {
 export function ItensVenda({
   items,
   onChange,
+  modo = "venda",
 }: {
   items: VendaItemForm[];
   onChange: (items: VendaItemForm[]) => void;
+  modo?: "venda" | "compra";
 }) {
   const [term, setTerm] = useState("");
   const [products, setProducts] = useState<Produto[]>([]);
@@ -37,8 +39,16 @@ export function ItensVenda({
   const buscando = term.trim() !== "" && termoBuscado !== term;
   const add = (product: Produto) => {
     if (items.some((item) => item.id === product.id)) return;
-    const preco = toNumber(product.precoVenda);
-    onChange([...items, { ...product, quantidade: 1, preco, precoTexto: formatPrice(preco) }]);
+    const preco = toNumber(modo === "compra" ? product.precoCusto : product.precoVenda);
+    onChange([
+      ...items,
+      {
+        ...product,
+        quantidade: 1,
+        preco,
+        precoTexto: modo === "compra" && product.precoCusto == null ? "" : formatPrice(preco),
+      },
+    ]);
     setTerm("");
     setProducts([]);
   };
@@ -79,7 +89,11 @@ export function ItensVenda({
                   </span>
                 </span>
                 <span className="tabular-nums text-sm font-semibold">
-                  {formatMoney(toNumber(product.precoVenda))}
+                  {modo === "compra"
+                    ? product.precoCusto == null
+                      ? "Sem custo"
+                      : formatMoney(toNumber(product.precoCusto))
+                    : formatMoney(toNumber(product.precoVenda))}
                 </span>
               </button>
             ))}
@@ -88,6 +102,13 @@ export function ItensVenda({
       )}
       {items.length > 0 && (
         <div className="mt-3 divide-y divide-divider rounded-xl border border-card-border">
+          <div className="hidden grid-cols-[minmax(0,1fr)_70px_92px_80px_44px] gap-2 border-b border-divider px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted sm:grid">
+            <span>Produto</span>
+            <span>Qtd.</span>
+            <span>{modo === "compra" ? "Custo un." : "Preço un."}</span>
+            <span className="text-right">Total</span>
+            <span />
+          </div>
           {items.map((item) => {
             const estoque = toNumber(item.quantidadeAtual);
             return (
@@ -97,14 +118,22 @@ export function ItensVenda({
               >
                 <div className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{item.nome}</span>
-                  <span className="block text-xs text-muted">{estoque} em estoque</span>
-                  {item.quantidade > estoque && (
+                  <span
+                    className={`block text-xs ${modo === "compra" && estoque === 0 ? "text-[#B45309]" : "text-muted"}`}
+                  >
+                    {estoque} em estoque
+                  </span>
+                  {modo === "venda" && item.quantidade > estoque && (
                     <span className="block text-xs font-semibold text-[#B45309]">
                       Só tem {estoque} em estoque
                     </span>
                   )}
                 </div>
+                <label className="sr-only" htmlFor={`preco-${modo}-${item.id}`}>
+                  {modo === "compra" ? "Custo un." : "Preço un."} de {item.nome}
+                </label>
                 <input
+                  id={`preco-${modo}-${item.id}`}
                   aria-label={`Quantidade de ${item.nome}`}
                   type="number"
                   min="1"
