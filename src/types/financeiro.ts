@@ -324,3 +324,71 @@ export type PagamentoFornecedorInput = {
   formaPagamento: FormaPagamentoEntrada;
   descricao?: string;
 };
+
+export type CategoriaConta =
+  | "ALUGUEL"
+  | "CONTAS_DA_LOJA"
+  | "IMPOSTOS"
+  | "SERVICOS"
+  | "EQUIPAMENTOS"
+  | "OUTROS";
+export type FormaPagamentoConta = "PIX" | "BOLETO" | "DEBITO_AUTOMATICO" | "DINHEIRO" | "CARTAO" | "OUTRO";
+export type SituacaoConta = "PAGA" | "VENCIDA" | "VENCE_LOGO" | "A_PAGAR";
+export type FiltroContas = "TODAS" | "A_PAGAR" | "VENCIDAS" | "PAGAS";
+export type ContaPessoal = {
+  id: number;
+  descricao: string;
+  valor: string;
+  status: "PENDENTE" | "PAGA";
+  dataVencimento: string;
+  dataPagamento: string | null;
+  categoria: CategoriaConta;
+  valorPago: string | null;
+  formaPagamento: FormaPagamentoConta | null;
+  observacao: string | null;
+  situacao: SituacaoConta;
+  diasParaVencer: number;
+  grupoId: number | null;
+  tipoGrupo: "PARCELADA" | "MENSAL" | null;
+  numeroParcela: number | null;
+  totalParcelas: number | null;
+};
+export type PainelContas = {
+  mes: string;
+  indicadores: {
+    vencidasTotal: string;
+    vencidasQuantidade: number;
+    aPagarTotal: string;
+    aPagarQuantidade: number;
+    proximos7DiasTotal: string;
+    proximos7DiasQuantidade: number;
+    proximos7DiasResumo: string;
+    pagoTotal: string;
+    pagoQuantidade: number;
+  };
+  contagem: { todas: number; aPagar: number; vencidas: number; pagas: number };
+  vencidas: ContaPessoal[];
+  aPagar: ContaPessoal[];
+  pagas: ContaPessoal[];
+};
+export type NovaContaInput = {
+  descricao: string;
+  valor: number;
+  dataVencimento: string;
+  categoria: CategoriaConta;
+  repeticao: "UNICA" | "PARCELADA" | "MENSAL";
+  parcelas?: number;
+};
+export type PagarContaInput = {
+  valorPago?: number;
+  dataPagamento?: string;
+  formaPagamento?: FormaPagamentoConta;
+  observacao?: string;
+};
+export type AtualizarContaInput = {
+  descricao: string;
+  categoria: CategoriaConta;
+  valor: number;
+  dataVencimento: string;
+  aplicarNasProximas: boolean;
+};
