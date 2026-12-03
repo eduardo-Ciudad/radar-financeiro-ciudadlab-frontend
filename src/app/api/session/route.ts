@@ -33,7 +33,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ message: "E-mail ou senha incorretos." }, { status: 401 });
       }
       if (backendResponse.status === 429) {
-        return NextResponse.json({ message: "Muitas tentativas. Aguarde um minuto e tente de novo." }, { status: 429 });
+        return NextResponse.json(
+          { message: "Muitas tentativas. Aguarde um minuto e tente de novo." },
+          { status: 429 },
+        );
       }
       const error = (await backendResponse.json().catch(() => ({}))) as ApiErrorBody;
       return NextResponse.json(error, { status: backendResponse.status });
@@ -57,10 +60,7 @@ export async function POST(request: NextRequest) {
     response.cookies.set(EMAIL_COOKIE, credentials.email, options);
     return response;
   } catch {
-    return NextResponse.json(
-      { message: "Não foi possível acessar o Financeiro agora." },
-      { status: 503 },
-    );
+    return NextResponse.json({ message: "Não foi possível acessar o Financeiro agora." }, { status: 503 });
   }
 }
 
