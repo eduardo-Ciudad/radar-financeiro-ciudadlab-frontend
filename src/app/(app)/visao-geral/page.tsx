@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { apiFetch } from "@/lib/api";
 import { montarResumoDoMes } from "@/lib/resumo-do-mes";
 import type { Dashboard, ResumoDiario, ResumoMensal, ResumoMes } from "@/types/financeiro";
@@ -8,6 +9,7 @@ import { KpiCards } from "@/components/visao-geral/kpi-cards";
 import { MonthSummary } from "@/components/visao-geral/month-summary";
 import { TodayCard } from "@/components/visao-geral/today-card";
 import { MonthlyBarsChart } from "@/components/monthly-bars-chart";
+import { VisaoGeralConteudoSkeleton } from "@/components/visao-geral/conteudo-skeleton";
 
 export const metadata: Metadata = { title: "Visão geral" };
 const saoPauloKey = new Intl.DateTimeFormat("en-CA", {
@@ -37,12 +39,6 @@ export default async function VisaoGeralPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const atual = today().slice(0, 7);
   const mes = validMonth(params.mes) && params.mes <= atual ? params.mes : atual;
-  const [resumo, dashboard, diario, mensal] = await Promise.all([
-    apiFetch<ResumoMes>(`/dashboard/resumo-mes?mes=${mes}`),
-    apiFetch<Dashboard>("/dashboard"),
-    apiFetch<ResumoDiario>(`/dashboard/resumo-diario?data=${today()}`),
-    apiFetch<ResumoMensal[]>(`/lancamentos/resumo-mensal?de=${shiftMonth(mes, -6)}&ate=${mes}`),
-  ]);
   return (
     <div className="mx-auto flex max-w-[1192px] flex-col gap-6 px-5 py-6 md:px-12 md:py-10">
       <VisaoGeralHeader
@@ -52,6 +48,22 @@ export default async function VisaoGeralPage({ searchParams }: { searchParams: P
         anterior={shiftMonth(mes, -1)}
         proximo={shiftMonth(mes, 1)}
       />
+      <Suspense key={mes} fallback={<VisaoGeralConteudoSkeleton />}>
+        <VisaoGeralConteudo mes={mes} atual={atual} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function VisaoGeralConteudo({ mes, atual }: { mes: string; atual: string }) {
+  const [resumo, dashboard, diario, mensal] = await Promise.all([
+    apiFetch<ResumoMes>(`/dashboard/resumo-mes?mes=${mes}`),
+    apiFetch<Dashboard>("/dashboard"),
+    apiFetch<ResumoDiario>(`/dashboard/resumo-diario?data=${today()}`),
+    apiFetch<ResumoMensal[]>(`/lancamentos/resumo-mensal?de=${shiftMonth(mes, -6)}&ate=${mes}`),
+  ]);
+  return (
+    <>
       <MonthSummary mes={mes} texto={montarResumoDoMes(resumo, mes === atual)} />
       <KpiCards resumo={resumo} />
       <MonthlyBarsChart items={mensal} selected={mes} />
@@ -59,6 +71,6 @@ export default async function VisaoGeralPage({ searchParams }: { searchParams: P
         <DebtorsCard dashboard={dashboard} />
         <TodayCard resumo={diario} />
       </div>
-    </div>
+    </>
   );
 }
