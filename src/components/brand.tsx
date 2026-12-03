@@ -14,5 +14,7 @@ export function Brand({ linked = true }: { linked?: boolean }) {
     <Link href="/visao-geral" className="focus-ring rounded-md" aria-label="Financeiro CiudadLab — início">
       {content}
     </Link>
-  ) : content;
+  ) : (
+    content
+  );
 }
