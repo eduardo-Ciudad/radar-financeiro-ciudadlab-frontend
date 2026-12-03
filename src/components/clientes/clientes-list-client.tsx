@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { descreverUltimaMovimentacao } from "@/lib/clientes";
+import { useNavegacao } from "@/lib/use-navegacao";
 import { formatMoney, toNumber } from "@/lib/money";
 import type { ClienteResumo, ContagemClientes, PageResponse } from "@/types/financeiro";
 import { ClientFormModal } from "@/components/clientes/client-form-modal";
 import { PaymentModal } from "@/components/clientes/payment-modal";
 import { buttonPrimary } from "@/components/clientes/modal-shell";
+import { SkeletonRows } from "@/components/skeleton";
 
 type Props = {
   page: PageResponse<ClienteResumo>;
@@ -45,7 +46,9 @@ export function ClientesListClient({
   totalDevedores,
   totalAReceber,
 }: Props) {
-  const router = useRouter();
+  const { navegar, pendente } = useNavegacao();
+  const [situacaoOtimista, setSituacaoOtimista] = useState(situacao);
+  const situacaoAtivo = pendente ? situacaoOtimista : situacao;
   const [modal, setModal] = useState<"payment" | "new" | null>(null);
   const [toast, setToast] = useState("");
   const query = (next: Record<string, string>) => {
@@ -54,7 +57,7 @@ export function ClientesListClient({
     if (current.situacao !== "TODOS") params.set("situacao", current.situacao);
     if (current.busca) params.set("busca", current.busca);
     if (current.pagina !== "1") params.set("pagina", current.pagina);
-    router.replace(`/clientes${params.toString() ? `?${params}` : ""}`);
+    navegar(`/clientes${params.toString() ? `?${params}` : ""}`, { replace: true });
   };
   const showToast = (message: string) => {
     setModal(null);
@@ -96,11 +99,15 @@ export function ClientesListClient({
             className="flex flex-wrap gap-1 rounded-full bg-surface p-1"
           >
             {filters.map((filter) => (
-              <Link
+              <button
                 key={filter.key}
-                href={`/clientes?${filter.key === "TODOS" ? "" : `situacao=${filter.key}`}`}
-                aria-current={situacao === filter.key ? "page" : undefined}
-                className={`focus-ring flex h-9 items-center gap-2 rounded-full border px-4 text-sm ${situacao === filter.key ? "border-card-border bg-card font-semibold text-primary" : "border-transparent bg-transparent font-medium text-[#5A5A5A] hover:bg-black/[0.03]"}`}
+                type="button"
+                aria-pressed={situacaoAtivo === filter.key}
+                onClick={() => {
+                  setSituacaoOtimista(filter.key);
+                  query({ situacao: filter.key, pagina: "1" });
+                }}
+                className={`focus-ring flex h-9 items-center gap-2 rounded-full border px-4 text-sm ${situacaoAtivo === filter.key ? "border-card-border bg-card font-semibold text-primary" : "border-transparent bg-transparent font-medium text-[#5A5A5A] hover:bg-black/[0.03]"}`}
               >
                 <span>{filter.label}</span>
                 <span
@@ -110,7 +117,7 @@ export function ClientesListClient({
                 >
                   {counts[filter.count]}
                 </span>
-              </Link>
+              </button>
             ))}
           </div>
           <label className="relative block w-full md:w-[280px]">
@@ -137,7 +144,17 @@ export function ClientesListClient({
             />
           </label>
         </div>
-        {page.content.length ? (
+        {pendente ? (
+          <div className="mt-5 overflow-x-auto">
+            <div className="min-w-[760px]">
+              <SkeletonRows
+                delayed
+                rows={Math.min(Math.max(page.content.length, 6), 8)}
+                columns="minmax(180px,1.2fr) minmax(180px,1fr) 120px 120px 24px"
+              />
+            </div>
+          </div>
+        ) : page.content.length ? (
           <>
             <div className="mt-5 hidden overflow-hidden md:block">
               <table className="w-full text-left">
@@ -290,20 +307,22 @@ export function ClientesListClient({
             </span>
             <span className="flex gap-2">
               {pagina > 1 && (
-                <Link
-                  href={`/clientes?${new URLSearchParams({ ...(situacao !== "TODOS" ? { situacao } : {}), ...(busca ? { busca } : {}), pagina: String(pagina - 1) })}`}
+                <button
+                  type="button"
+                  onClick={() => query({ pagina: String(pagina - 1) })}
                   className="focus-ring flex size-11 items-center justify-center rounded-full border border-black/14"
                 >
                   ‹
-                </Link>
+                </button>
               )}
               {pagina < page.totalPages && (
-                <Link
-                  href={`/clientes?${new URLSearchParams({ ...(situacao !== "TODOS" ? { situacao } : {}), ...(busca ? { busca } : {}), pagina: String(pagina + 1) })}`}
+                <button
+                  type="button"
+                  onClick={() => query({ pagina: String(pagina + 1) })}
                   className="focus-ring flex size-11 items-center justify-center rounded-full border border-black/14"
                 >
                   ›
-                </Link>
+                </button>
               )}
             </span>
           </div>
