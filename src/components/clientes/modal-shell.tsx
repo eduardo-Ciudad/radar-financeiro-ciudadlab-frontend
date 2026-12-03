@@ -4,10 +4,12 @@ import { useEffect, useRef } from "react";
 
 export function ModalShell({
   title,
+  subtitle,
   onClose,
   children,
 }: {
   title: string;
+  subtitle?: string;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -58,12 +60,15 @@ export function ModalShell({
         className="max-h-[92dvh] w-full max-w-[620px] overflow-y-auto rounded-t-2xl border border-card-border bg-white p-6 sm:rounded-2xl sm:p-7"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2
-            id="modal-title"
-            className="font-heading text-[30px] leading-tight font-semibold tracking-tight"
-          >
-            {title}
-          </h2>
+          <div>
+            <h2
+              id="modal-title"
+              className="font-heading text-[30px] leading-tight font-semibold tracking-tight"
+            >
+              {title}
+            </h2>
+            {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+          </div>
           <button
             type="button"
             onClick={onClose}
