@@ -2,14 +2,14 @@
 
 @theme inline {
   --color-accent: #2563eb;
-  --color-accent-light: rgba(37,99,235,0.08);
-  --color-accent-border: rgba(37,99,235,0.2);
+  --color-accent-light: rgba(37, 99, 235, 0.08);
+  --color-accent-border: rgba(37, 99, 235, 0.2);
   --color-surface: #f5f0e8;
   --color-primary: #1a1a1a;
   --color-muted: #6b6b6b;
   --color-card: #ffffff;
-  --color-card-border: rgba(0,0,0,0.06);
-  --color-divider: rgba(0,0,0,0.08);
+  --color-card-border: rgba(0, 0, 0, 0.06);
+  --color-divider: rgba(0, 0, 0, 0.08);
   --color-up: #15803d;
   --color-down: #b45309;
   --color-track: #f0ebe1;
@@ -17,9 +17,13 @@
   --font-body: var(--font-dm-sans);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html { background: #f5f0e8; }
+html {
+  background: #f5f0e8;
+}
 
 body {
   margin: 0;
@@ -28,9 +32,70 @@ body {
   font-family: var(--font-body), sans-serif;
 }
 
-button, input { font: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
-::selection { background: rgba(37, 99, 235, 0.16); }
+button,
+input {
+  font: inherit;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: rgba(37, 99, 235, 0.16);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes skeleton-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-track) 0%, #f7f3ec 50%, var(--color-track) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-on-surface {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.03) 50%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-delayed {
+  opacity: 0;
+  animation:
+    skeleton-fade-in 150ms ease-out 200ms forwards,
+    shimmer 1.4s ease-in-out 350ms infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton-on-surface,
+  .skeleton-delayed {
+    animation: none;
+    opacity: 1;
+  }
+}
 
 .label {
   color: var(--color-muted);
