@@ -26,7 +26,11 @@ export function ErrorState({ reset }: ErrorStateProps) {
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
           Pode ser uma instabilidade passageira. Tente novamente em alguns instantes.
         </p>
-        <button type="button" onClick={tryAgain} className="focus-ring mx-auto mt-7 flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-white transition hover:brightness-110">
+        <button
+          type="button"
+          onClick={tryAgain}
+          className="focus-ring mx-auto mt-7 flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-white transition hover:brightness-110"
+        >
           <RefreshCw size={16} strokeWidth={1.8} /> Tentar de novo
         </button>
       </section>
