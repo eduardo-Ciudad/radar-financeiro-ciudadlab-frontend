@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { ApiError, apiFetch } from "@/lib/api";
 import type { ClienteInput, FormaPagamentoEntrada, PageResponse, Produto } from "@/types/financeiro";
+import type { RegistrarVendaInput } from "@/types/financeiro";
 
 type ActionResult =
   | { ok: true; id?: number }
@@ -101,6 +102,42 @@ export async function buscarProdutos(
     return {
       ok: true,
       data: await apiFetch<PageResponse<Produto>>(`/produtos?nome=${encodeURIComponent(termo)}&size=8`),
+    };
+  } catch (error) {
+    if (error instanceof ApiError) return { ok: false, message: error.detail ?? error.title };
+    throw error;
+  }
+}
+
+export async function registrarVenda(input: RegistrarVendaInput): Promise<ActionResult> {
+  try {
+    const venda = await apiFetch<{ id: number; clienteId?: number }>("/vendas", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    refresh(venda.clienteId);
+    revalidatePath("/vendas");
+    revalidatePath("/visao-geral");
+    revalidatePath("/clientes");
+    return { ok: true, id: venda.id };
+  } catch (error) {
+    if (error instanceof ApiError) return failure(error);
+    throw error;
+  }
+}
+
+export async function buscarClientes(
+  termo: string,
+): Promise<
+  | { ok: true; data: PageResponse<import("@/types/financeiro").ClienteResumo> }
+  | { ok: false; message: string }
+> {
+  try {
+    return {
+      ok: true,
+      data: await apiFetch<PageResponse<import("@/types/financeiro").ClienteResumo>>(
+        `/clientes/resumo?busca=${encodeURIComponent(termo)}&size=8`,
+      ),
     };
   } catch (error) {
     if (error instanceof ApiError) return { ok: false, message: error.detail ?? error.title };
