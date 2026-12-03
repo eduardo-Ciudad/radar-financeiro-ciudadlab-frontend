@@ -113,6 +113,119 @@ export type Produto = {
   ativo: boolean;
 };
 
+export type SituacaoEstoque = "SEM_ESTOQUE" | "BAIXO" | "OK";
+export type FiltroProdutos = "TODOS" | "REPOR" | "SEM_CUSTO" | "INATIVOS";
+export type ProdutoResumo = {
+  id: number;
+  nome: string;
+  descricao: string | null;
+  precoCusto: string | null;
+  precoVenda: string;
+  margemLucro: string | null;
+  quantidade: string;
+  estoqueMinimo: string | null;
+  situacao: SituacaoEstoque;
+  valorCusto: string | null;
+  ativo: boolean;
+};
+export type IndicadoresEstoque = {
+  valorCusto: string;
+  valorVenda: string;
+  lucroPotencial: string;
+  produtosSemCusto: number;
+  semEstoque: number;
+  estoqueBaixo: number;
+};
+export type ContagemProdutos = { todos: number; repor: number; semCusto: number; inativos: number };
+export type ProdutosResumo = {
+  indicadores: IndicadoresEstoque;
+  contagem: ContagemProdutos;
+  produtos: PageResponse<ProdutoResumo>;
+};
+export type ProdutoDetalhe = {
+  id: number;
+  nome: string;
+  descricao: string | null;
+  ativo: boolean;
+  precoCusto: string | null;
+  precoVenda: string;
+  lucroPorUnidade: string | null;
+  margemLucro: string | null;
+  quantidade: string;
+  estoqueMinimo: string | null;
+  situacao: SituacaoEstoque;
+  valorCusto: string | null;
+  valorVenda: string;
+  lucroPotencial: string | null;
+  vendidosUltimos30Dias: string;
+  diasDeEstoque: number | null;
+};
+export type MovimentacaoEstoque = {
+  id: number;
+  data: string;
+  tipo: "ENTRADA" | "SAIDA";
+  origem: "VENDA" | "COMPRA" | "AJUSTE" | "ESTORNO";
+  quantidade: string;
+  descricaoOrigem: string | null;
+  saldoDepois: string;
+};
+export type MotivoAjuste = "CONTAGEM" | "AVARIA" | "BRINDE" | "USO_INTERNO" | "OUTRO";
+export type ProdutoInput = {
+  nome: string;
+  descricao?: string;
+  precoVenda?: number;
+  precoCusto?: number;
+  estoqueMinimo?: number;
+  estoqueInicial?: number;
+};
+export type AjusteEstoqueInput = {
+  tipo: "ENTRADA" | "SAIDA";
+  quantidade: number;
+  categoria: MotivoAjuste;
+  motivo?: string;
+};
+
+export type TipoVendaFiltro = "TODAS" | "PAGAS" | "FIADO";
+export type FormaPagamentoVenda = "PIX" | "DINHEIRO" | "CARTAO" | "BOLETO" | "OUTRO" | "FIADO";
+export type VendaItem = {
+  produtoId: number;
+  nomeProduto: string;
+  quantidade: number;
+  precoUnitario: string;
+  precoCusto: string;
+  subtotal: string;
+};
+export type VendaResumoItem = {
+  id: number;
+  data: string;
+  clienteId: number | null;
+  clienteNome: string | null;
+  balcao: boolean;
+  formaPagamento: FormaPagamentoVenda | null;
+  valor: string;
+  estornada: boolean;
+  itens: VendaItem[];
+};
+export type VendasResumo = {
+  mes: string;
+  totais: {
+    vendido: string;
+    pagoNaHora: string;
+    fiado: string;
+    quantidade: number;
+    ticketMedio: string;
+    estornadas: number;
+  };
+  vendas: VendaResumoItem[];
+};
+export type RegistrarVendaInput = {
+  clienteId?: number;
+  itens: { produtoId: number; quantidade: number; precoUnitario: number }[];
+  formaPagamento: "PIX" | "DINHEIRO" | "CARTAO" | "FIADO";
+  dataCompetencia: string;
+  descricao?: string;
+};
+
 export type ClienteInput = {
   nome: string;
   documento?: string;
