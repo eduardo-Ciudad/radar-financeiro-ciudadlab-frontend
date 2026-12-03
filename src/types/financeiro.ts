@@ -108,6 +108,7 @@ export type ExtratoLancamento = {
 export type Produto = {
   id: number;
   nome: string;
+  precoCusto: string | null;
   precoVenda: string;
   quantidadeAtual: string;
   ativo: boolean;
@@ -235,3 +236,91 @@ export type ClienteInput = {
 };
 
 export type FormaPagamentoEntrada = Exclude<FormaPagamento, "FIADO">;
+
+export type FiltroFornecedores = "TODOS" | "DEVENDO" | "EM_DIA" | "INATIVOS";
+export type SituacaoFornecedor = "DEVEDOR" | "CREDOR" | "QUITADO";
+export type FornecedorResumo = {
+  id: number;
+  nome: string;
+  documento: string | null;
+  telefone: string | null;
+  email: string | null;
+  ativo: boolean;
+  saldo: string;
+  situacao: SituacaoFornecedor;
+  ultimaData: string | null;
+  ultimaCategoria: "COMPRA" | "PAGAMENTO" | "ESTORNO" | null;
+  ultimaCategoriaOriginal: "COMPRA" | "PAGAMENTO" | null;
+  ultimaForma: FormaPagamento | null;
+  ultimaQuantidadeItens: number | null;
+};
+export type IndicadoresFornecedores = {
+  voceDeve: string;
+  fornecedoresDevendo: number;
+  maiorDividaNome: string | null;
+  maiorDividaValor: string | null;
+  mes: string;
+  compradoNoMes: string;
+  comprasNoMes: number;
+  itensCompradosNoMes: number;
+  pagoNoMes: string;
+  pagamentosNoMes: number;
+};
+export type ContagemFornecedores = { todos: number; devendo: number; emDia: number; inativos: number };
+export type FornecedoresResumo = {
+  indicadores: IndicadoresFornecedores;
+  contagem: ContagemFornecedores;
+  fornecedores: PageResponse<FornecedorResumo>;
+};
+export type FornecedorDetalhe = {
+  id: number;
+  nome: string;
+  documento: string | null;
+  telefone: string | null;
+  email: string | null;
+  observacao: string | null;
+  ativo: boolean;
+  saldo: string;
+  situacao: SituacaoFornecedor;
+  compradoTotal: string;
+  pagoTotal: string;
+  quantidadeCompras: number;
+  ultimaCompraData: string | null;
+  ultimoPagamentoData: string | null;
+  ultimoPagamentoValor: string | null;
+};
+export type TipoExtratoFornecedor = "TODOS" | "COMPRAS" | "PAGAMENTOS";
+export type LinhaExtratoFornecedor = {
+  id: number;
+  natureza: Natureza;
+  categoria: "COMPRA" | "PAGAMENTO" | "ESTORNO";
+  valor: string;
+  saldoAcumulado: string;
+  dataCompetencia: string;
+  descricao: string | null;
+  formaPagamento: FormaPagamento | null;
+  criadoEm: string;
+  estornado: boolean;
+  categoriaOriginal: "COMPRA" | "PAGAMENTO" | null;
+  observacao: string | null;
+};
+export type FornecedorInput = {
+  nome: string;
+  documento?: string;
+  telefone?: string;
+  email?: string;
+  observacao?: string;
+};
+export type CompraFornecedorInput = {
+  itens: { produtoId: number; quantidade: number; custoUnitario: number }[];
+  dataCompetencia: string;
+  descricao?: string;
+  formaPagamento?: "PIX" | "DINHEIRO" | "BOLETO" | "CARTAO" | "OUTRO" | "FIADO";
+  atualizarCusto?: boolean;
+};
+export type PagamentoFornecedorInput = {
+  valor: number;
+  dataCompetencia: string;
+  formaPagamento: FormaPagamentoEntrada;
+  descricao?: string;
+};
